@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Device Information Console Log History</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f0f0;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      background-color: #fff;
+      padding: 40px 60px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      color: #007bff;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 1.2em;
+    }
+    code {
+      background-color: #e9ecef;
+      padding: 2px 8px;
+      border-radius: 5px;
+      color: #d63384;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Device Information Logger</h1>
+  <p>Open your browser's developer console to see the real-time device information.</p>
+  <p>To do so, press <code>F12</code> or <code>Ctrl+Shift+I</code>.</p>
+</div>
+
+<script>
+// Define ANSI-like escape codes for console formatting.
+// Note: These are not true ANSI codes, but special console formatting strings.
+const consoleColors = {
+  reset: '', // Console doesn't need a reset code in this context.
+  bgRed: 'background: #dc3545; color: white; padding: 2px 5px; border-radius: 3px;',
+  bgWhite: 'background: #f8f9fa; color: #212529; padding: 2px 5px; border-radius: 3px;',
+  bold: 'font-weight: bold;'
+};
+
+// Global counter for log entries
+let logEntryCount = 0;
+
+// Function to fetch and display the information
+async function displayDeviceInfo() {
+  logEntryCount++;
+  
+  console.log(`%c--- Entry #${logEntryCount} | ${new Date().toLocaleTimeString()} ---`, consoleColors.bold);
+
+  // Use a toggle for alternating background colors
+  let colorToggle = false;
+
+  const logLine = (label, value) => {
+    const style = colorToggle ? consoleColors.bgRed : consoleColors.bgWhite;
+    console.log(`%c ${label}: %c${value} `, style, style);
+    colorToggle = !colorToggle;
+  };
+
+  // 1. Browser Information
+  logLine('Browser Name', navigator.userAgent);
+  logLine('Platform', navigator.platform);
+
+  // 2. Screen Information
+  logLine('Screen Resolution', `${window.screen.width} x ${window.screen.height}`);
+  logLine('Viewport Size', `${window.innerWidth} x ${window.innerHeight}`);
+
+  // 3. Battery Status (if supported)
+  if (navigator.getBattery) {
+    const battery = await navigator.getBattery();
+    logLine('Battery Level', `${(battery.level * 100).toFixed(0)}%`);
+    logLine('Is Charging', battery.charging ? 'Yes' : 'No');
+  } else {
+    logLine('Battery Status', 'Not supported');
+  }
+
+  // 4. IP Address (using a public API)
+  try {
+    const ipResponse = await fetch('https://api.ipify.org?format=json');
+    const ipData = await ipResponse.json();
+    logLine('IP Address', ipData.ip);
+  } catch (e) {
+    logLine('IP Address', 'Error fetching');
+  }
+
+  console.log('%c----------------------------------------------------', consoleColors.bold);
+}
+
+// Call the function initially
+displayDeviceInfo();
+
+// Update the information every 3 seconds
+setInterval(displayDeviceInfo, 3000);
+</script>
+
+</body>
+</html>
